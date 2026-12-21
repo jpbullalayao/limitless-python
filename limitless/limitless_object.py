@@ -17,7 +17,10 @@ class LimitlessObject(dict):
         return None
 
     def __getattr__(self, k):
-        return self[k]
+        try:
+            return self[k]
+        except KeyError as err:
+            raise AttributeError(*err.args) from err
 
     def _filter_internal_fields(self, obj):
         """Recursively filter out internal fields from dict/object structures."""
