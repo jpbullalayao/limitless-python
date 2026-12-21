@@ -19,10 +19,6 @@ class LimitlessError(Exception):
     def __str__(self):
         return self._message or ""
 
-    @property
-    def user_message(self):
-        return self._message
-
     def __repr__(self):
         return "%s(message=%r, http_status=%r)" % (
             self.__class__.__name__,
