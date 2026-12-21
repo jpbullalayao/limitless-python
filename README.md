@@ -37,12 +37,6 @@ limitless.Tournament.list(game="VGC") # "VGC" game retrieved from game list via 
 
 # Retrieve standings from specific tournament
 limitless.Tournament.get_standings(id="64a347f1fa3294423e4e0d23") # ID retrieved from tournament list via limitless.Tournament.list()
-
-# Failed requests raise errors that match Limitless API responses
-try:
-    limitless.Game.get_decks(id="PTCG")
-except limitless.error.InvalidAccessKeyError as e:
-    print(e.http_status, e.user_message)
 ```
 
 The list of API resources that are available via the `limitless` prefix are as follows:
