@@ -97,11 +97,6 @@ class APIRequestor(object):
     def _error_message(self, resp, rbody):
         if isinstance(resp, str) and resp:
             return resp
-        if isinstance(resp, dict):
-            for key in ("message", "error"):
-                value = resp.get(key)
-                if isinstance(value, str) and value:
-                    return value
         if rbody:
             return rbody
         return "Invalid response from API"
