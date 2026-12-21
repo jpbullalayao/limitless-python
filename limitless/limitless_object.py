@@ -1,6 +1,8 @@
 import json
 
 class LimitlessObject(dict):
+    FIELD_PK = "id"
+
     def __init__(self, pk, api_token=None, **params):
         super(LimitlessObject, self).__init__()
 
@@ -56,5 +58,9 @@ class LimitlessObject(dict):
         return instance
 
     def refresh_from(self, values):
+        from limitless.util import convert_to_limitless_object
+
         for k, v in iter(values.items()):
-            super(LimitlessObject, self).__setitem__(k, v)
+            super(LimitlessObject, self).__setitem__(
+                k, convert_to_limitless_object(v)
+            )
