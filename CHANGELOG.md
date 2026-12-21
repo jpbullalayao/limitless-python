@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- Failed API responses now raise typed exceptions instead of returning the error body as a successful result. This follows Stripe's requestor pattern of treating non-2xx status codes as errors.
+
 ## [1.1.0] - 2025-01-27
 
 ### Added
