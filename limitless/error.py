@@ -31,19 +31,23 @@ class LimitlessError(Exception):
         )
 
 
-class APIError(LimitlessError):
+class InvalidAccessKeyError(LimitlessError):
     pass
 
 
-class APIConnectionError(LimitlessError):
+class InvalidTournamentIdError(LimitlessError):
     pass
 
 
-class AuthenticationError(LimitlessError):
+class TournamentNotFoundError(LimitlessError):
     pass
 
 
-class InvalidRequestError(LimitlessError):
+class GameNotFoundError(LimitlessError):
+    pass
+
+
+class NotFoundError(LimitlessError):
     pass
 
 
