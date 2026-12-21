@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- Failed API responses now raise typed exceptions instead of returning the error body as a successful result. Exception classes map to known Limitless API errors such as `Invalid Access Key`, `Invalid tournament ID`, `Tournament not found.`, and `Game not found.`
+
 ## [1.1.0] - 2025-01-27
 
 ### Added
