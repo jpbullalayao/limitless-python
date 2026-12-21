@@ -5,7 +5,6 @@ from limitless.api_resources.abstract.listable_api_resource import ListableAPIRe
 
 class Game(ListableAPIResource):
     RESOURCE_NAME = "game"
-    FIELD_PK = "id"
 
     @classmethod
     def base_url(cls, pk):

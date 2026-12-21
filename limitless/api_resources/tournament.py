@@ -4,7 +4,6 @@ from limitless import http_methods
 from limitless.api_resources.abstract.listable_api_resource import ListableAPIResource
 class Tournament(ListableAPIResource):
     RESOURCE_NAME = "tournament"
-    FIELD_PK = "id"
 
     @classmethod
     def base_url(cls, pk):
