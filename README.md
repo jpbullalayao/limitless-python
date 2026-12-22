@@ -26,17 +26,38 @@ $ pip3 install limitless-python
 import limitless
 limitless.api_token = "..."
 
-# List all tournaments
-limitless.Tournament.list()
+# List all tournaments. List calls return a ListObject; items are in .data
+tournaments = limitless.Tournament.list()
+print(tournaments.data[0].id)
 
 # List all games
-limitless.Game.list()
+games = limitless.Game.list()
+print(games.data[0].id)
 
 # Retrieve only VGC tournaments
-limitless.Tournament.list(game="VGC") # "VGC" game retrieved from game list via limitless.Game.list()
+# "VGC" game retrieved from game list via limitless.Game.list()
+vgc_tournaments = limitless.Tournament.list(game="VGC")
+print(vgc_tournaments.data[0].game)
 
-# Retrieve standings from specific tournament
-limitless.Tournament.get_standings(id="64a347f1fa3294423e4e0d23") # ID retrieved from tournament list via limitless.Tournament.list()
+# Retrieve details, standings, and pairings for a tournament
+# ID retrieved from tournament list via limitless.Tournament.list().data[0].id
+tournament_id = "64a347f1fa3294423e4e0d23"
+details = limitless.Tournament.get_details(id=tournament_id)
+print(details.organizer.name)
+
+standings = limitless.Tournament.get_standings(id=tournament_id)
+print(standings.data[0].player)
+print(standings.data[0].record.wins)
+
+pairings = limitless.Tournament.get_pairings(id=tournament_id)
+print(pairings.data[0].player1)
+
+# Retrieve deck categorization rules for a game. Requires an API key.
+decks = limitless.Game.get_decks(id="PTCG")
+print(decks.data[0].identifier)
+
+# Response status is available on last_response
+print(tournaments.last_response.code)
 ```
 
 The list of API resources that are available via the `limitless` prefix are as follows:
@@ -44,6 +65,10 @@ The list of API resources that are available via the `limitless` prefix are as f
 ```
 Tournament
 Game
+TournamentStanding
+TournamentPairing
+DeckRule
+ListObject
 ```
 
 Find more usage documentation at our [wiki](https://github.com/jpbullalayao/limitless-python/wiki)
