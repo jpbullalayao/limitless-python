@@ -37,8 +37,11 @@ class APIRequestor(object):
         )
         headers = self.request_headers()
         method_to_use = getattr(requests, http_method.lower())
+        query = dict(params) if params else {}
+        if self.api_token:
+            query["key"] = self.api_token
 
-        return method_to_use(abs_url, headers=headers, params=params)
+        return method_to_use(abs_url, headers=headers, params=query or None)
 
     def request_headers(self):
         headers = {
