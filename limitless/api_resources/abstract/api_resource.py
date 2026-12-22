@@ -2,6 +2,7 @@ import limitless
 
 from limitless.api_requestor import APIRequestor
 from limitless.limitless_object import LimitlessObject
+from limitless.list_object import ListObject
 from limitless.util import convert_to_limitless_object
 
 class APIResource(LimitlessObject):
@@ -24,4 +25,6 @@ class APIResource(LimitlessObject):
         )
         response = requestor.request(method, url, params)
         limitless_object = convert_to_limitless_object(response,  cls)
+        if isinstance(limitless_object, list):
+            return ListObject(limitless_object)
         return limitless_object
