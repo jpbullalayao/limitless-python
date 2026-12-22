@@ -20,3 +20,11 @@ def convert_to_limitless_object(resp, cls=None):
 
     else:
         return resp
+
+
+def attach_last_response(result, response):
+    if isinstance(result, LimitlessObject) and isinstance(
+        response, LimitlessResponse
+    ):
+        object.__setattr__(result, "last_response", response)
+    return result
