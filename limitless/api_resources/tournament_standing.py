@@ -1,5 +1,5 @@
 from limitless.limitless_object import LimitlessObject
 
 
-class Standing(LimitlessObject):
+class TournamentStanding(LimitlessObject):
     FIELD_PK = "player"
