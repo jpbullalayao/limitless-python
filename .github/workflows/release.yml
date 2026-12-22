@@ -1,11 +1,100 @@
 name: Publish release to PyPI
 
 on:
+  push:
+    branches: [main]
   release:
     types: [published]
 
+concurrency:
+  group: publish-release
+  cancel-in-progress: false
+
 jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      should_publish: ${{ steps.decide.outputs.should_publish }}
+      version: ${{ steps.decide.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: latest-known
+          require-checksums: true
+          enable-cache: false
+
+      - name: Create a GitHub Release when main has a new package version
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="$(uv version --short)"
+          tag="v${version}"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+          if [ "$EVENT_NAME" = "release" ]; then
+            release_version="${RELEASE_TAG#v}"
+            if [ "$release_version" != "$version" ]; then
+              echo "Release tag $RELEASE_TAG does not match package version $version"
+              exit 1
+            fi
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          tagged_sha="$(git ls-remote origin "refs/tags/${tag}^{}" | awk '{print $1}')"
+          if [ -z "$tagged_sha" ]; then
+            tagged_sha="$(git ls-remote origin "refs/tags/${tag}" | awk '{print $1}')"
+          fi
+          if [ -n "$tagged_sha" ]; then
+            if [ "$tagged_sha" != "$GITHUB_SHA" ]; then
+              echo "Package version ${version} was already released from ${tagged_sha}."
+              echo "should_publish=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "Release ${tag} already points at this commit."
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          python3 - "$version" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          version = sys.argv[1]
+          text = Path("CHANGELOG.md").read_text()
+          match = re.search(
+              rf"^## \[{re.escape(version)}\].*?(?=^## \[|\Z)",
+              text,
+              re.M | re.S,
+          )
+          notes = match.group(0).strip() if match else f"Release {version}"
+          Path("release-notes.md").write_text(notes + "\n")
+          PY
+
+          gh release create "$tag" \
+            --title "$tag" \
+            --notes-file release-notes.md \
+            --target "$GITHUB_SHA"
+          echo "should_publish=true" >> "$GITHUB_OUTPUT"
+
   build:
+    needs:
+      - prepare
+    if: needs.prepare.outputs.should_publish == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -21,16 +110,6 @@ jobs:
           version: latest-known
           require-checksums: true
           enable-cache: false
-
-      - name: Check that the release tag matches the package version
-        run: |
-          tag="${{ github.event.release.tag_name }}"
-          version="${tag#v}"
-          package_version="$(uv version --short)"
-          if [ "$version" != "$package_version" ]; then
-            echo "Release tag $tag does not match package version $package_version"
-            exit 1
-          fi
 
       - name: Build
         run: uv build
@@ -49,7 +128,9 @@ jobs:
 
   publish:
     needs:
+      - prepare
       - build
+    if: needs.prepare.outputs.should_publish == 'true'
     runs-on: ubuntu-latest
     environment:
       name: pypi
