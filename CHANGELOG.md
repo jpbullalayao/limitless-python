@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 ### Added
-- API responses keep the HTTP status and headers on `last_response`, including Limitless `RateLimit` and `RateLimit-Policy`. `ListObject` results expose the same `last_response`. Errors include the same headers.
+- API responses keep the HTTP status and headers on `last_response`.
 
 ### Changed
 - List API calls return a `ListObject` with the results in `.data`. Integer indexing such as `Tournament.list()[0]` is no longer supported; use `.data[0]`.
