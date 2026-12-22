@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 ### Changed
-- List API calls return a `ListObject` with the results in `.data`, matching Stripe's list responses. Integer indexing such as `Tournament.list()[0]` is no longer supported; use `.data[0]`.
+- List API calls return a `ListObject` with the results in `.data`. Integer indexing such as `Tournament.list()[0]` is no longer supported; use `.data[0]`.
 
 ### Fixed
 - Failed API responses now raise typed exceptions instead of returning the error body as a successful result. Exception classes map to known Limitless API errors such as `Invalid Access Key`, `Invalid tournament ID`, `Tournament not found.`, and `Game not found.`
