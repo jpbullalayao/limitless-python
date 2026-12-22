@@ -1,2 +1,5 @@
 from limitless.api_resources.tournament import Tournament
 from limitless.api_resources.game import Game
+from limitless.api_resources.tournament_standing import TournamentStanding
+from limitless.api_resources.tournament_pairing import TournamentPairing
+from limitless.api_resources.deck_rule import DeckRule
