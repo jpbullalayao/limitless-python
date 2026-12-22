@@ -48,41 +48,43 @@ class APIRequestor(object):
 
     def interpret_response(self, rbody):
         rcode = rbody.status_code
+        rheaders = rbody.headers
         body = rbody.text
 
         try:
-            resp = LimitlessResponse(body)
+            resp = LimitlessResponse(body, rcode, rheaders)
         except ValueError:
             if self._should_handle_code_as_error(rcode):
-                self.handle_error_response(body, rcode, None)
+                self.handle_error_response(body, rcode, None, rheaders)
             raise error.LimitlessError(
                 "Invalid response body from API: %s (HTTP response code was %d)"
                 % (body, rcode),
                 rcode,
+                rheaders,
             )
 
         if self._should_handle_code_as_error(rcode):
-            self.handle_error_response(body, rcode, resp.data)
+            self.handle_error_response(body, rcode, resp.data, rheaders)
 
         return resp
 
     def _should_handle_code_as_error(self, rcode):
         return not 200 <= rcode < 300
 
-    def handle_error_response(self, rbody, rcode, resp):
-        raise self.specific_api_error(rbody, rcode, resp)
+    def handle_error_response(self, rbody, rcode, resp, rheaders=None):
+        raise self.specific_api_error(rbody, rcode, resp, rheaders)
 
-    def specific_api_error(self, rbody, rcode, resp):
+    def specific_api_error(self, rbody, rcode, resp, rheaders=None):
         message = self._error_message(resp, rbody)
 
         error_cls = MESSAGE_ERRORS.get(message)
         if error_cls is not None:
-            return error_cls(message, rcode)
+            return error_cls(message, rcode, rheaders)
         if rcode == 429:
-            return error.RateLimitError(message, rcode)
+            return error.RateLimitError(message, rcode, rheaders)
         if rcode == 404:
-            return error.NotFoundError(message, rcode)
-        return error.LimitlessError(message, rcode)
+            return error.NotFoundError(message, rcode, rheaders)
+        return error.LimitlessError(message, rcode, rheaders)
 
     def _error_message(self, resp, rbody):
         if isinstance(resp, str) and resp:

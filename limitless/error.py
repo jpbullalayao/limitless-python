@@ -1,8 +1,9 @@
 class LimitlessError(Exception):
-    def __init__(self, message=None, http_status=None):
+    def __init__(self, message=None, http_status=None, headers=None):
         super(LimitlessError, self).__init__(message)
         self._message = message
         self.http_status = http_status
+        self.headers = dict(headers) if headers else {}
 
     def __str__(self):
         return self._message or ""

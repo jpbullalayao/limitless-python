@@ -7,6 +7,7 @@ class LimitlessObject(dict):
         super(LimitlessObject, self).__init__()
 
         object.__setattr__(self, "api_token", api_token)
+        object.__setattr__(self, "last_response", None)
 
         if pk:
             pk_field = self.get_pk_field()

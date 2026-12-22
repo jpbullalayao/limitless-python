@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- API responses keep the HTTP status and headers on `last_response`, including Limitless `RateLimit` and `RateLimit-Policy`. List calls return a list that also exposes `last_response`. Errors include the same headers.
+
 ### Fixed
 - Failed API responses now raise typed exceptions instead of returning the error body as a successful result. Exception classes map to known Limitless API errors such as `Invalid Access Key`, `Invalid tournament ID`, `Tournament not found.`, and `Game not found.`
 - Nested objects and lists in API responses are wrapped as `LimitlessObject`s, so fields such as `details.organizer.name` and `standing.record.wins` support attribute access.

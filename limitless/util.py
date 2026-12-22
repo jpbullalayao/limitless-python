@@ -1,22 +1,30 @@
 from limitless.limitless_response import LimitlessResponse
 from limitless.limitless_object import LimitlessObject
+from limitless.limitless_list import LimitlessList
 
 
 def convert_to_limitless_object(resp, cls=None):
+    last_response = None
     if isinstance(resp, LimitlessResponse):
-        limitless_response = resp
-        resp = limitless_response.data
+        last_response = resp
+        resp = last_response.data
 
     if isinstance(resp, list):
-        return [
+        result = [
             convert_to_limitless_object(result, cls) for result in resp
         ]
-
     elif isinstance(resp, dict) and not isinstance(
         resp, LimitlessObject
     ):
         klass = cls or LimitlessObject
-        return klass.construct_from(resp)
-
+        result = klass.construct_from(resp)
     else:
-        return resp
+        result = resp
+
+    if last_response is not None:
+        if isinstance(result, list):
+            result = LimitlessList(result, last_response)
+        elif isinstance(result, LimitlessObject):
+            object.__setattr__(result, "last_response", last_response)
+
+    return result
