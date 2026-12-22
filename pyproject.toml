@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools >= 77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "limitless-python"
+version = "2.0.0"
+description = "Python wrapper for the LimitlessTCG API"
+readme = "README.md"
+authors = [
+    {name = "Professor Ragna", email = "professor.ragna@gmail.com"},
+]
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["requests"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+
+[project.urls]
+Homepage = "https://github.com/jpbullalayao/limitless-python"
+Repository = "https://github.com/jpbullalayao/limitless-python"
+Changelog = "https://github.com/jpbullalayao/limitless-python/blob/main/CHANGELOG.md"
+
+[tool.setuptools.packages.find]
+include = ["limitless*"]

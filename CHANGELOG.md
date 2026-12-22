@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-22
+
 ### Added
 - API responses keep the HTTP status and headers on `last_response`.
 
@@ -38,6 +40,7 @@
 - Support for retrieving tournament standings via `limitless.Tournament.get_standings(id="...")`
 - Support for listing games via `limitless.Game.list()`
 
+[2.0.0]: https://github.com/jpbullalayao/limitless-python/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/jpbullalayao/limitless-python/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/jpbullalayao/limitless-python/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/jpbullalayao/limitless-python/releases/tag/v1.0.0
