@@ -6,6 +6,8 @@ on:
   release:
     types: [published]
 
+permissions: {}
+
 concurrency:
   group: publish-release
   cancel-in-progress: false
@@ -14,7 +16,7 @@ jobs:
   prepare:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     outputs:
       should_publish: ${{ steps.decide.outputs.should_publish }}
       version: ${{ steps.decide.outputs.version }}
@@ -23,8 +25,6 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0
-          fetch-tags: true
 
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -33,10 +33,9 @@ jobs:
           require-checksums: true
           enable-cache: false
 
-      - name: Create a GitHub Release when main has a new package version
+      - name: Decide whether this version should be published
         id: decide
         env:
-          GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
@@ -69,26 +68,6 @@ jobs:
             exit 0
           fi
 
-          python3 - "$version" <<'PY'
-          import re
-          import sys
-          from pathlib import Path
-
-          version = sys.argv[1]
-          text = Path("CHANGELOG.md").read_text()
-          match = re.search(
-              rf"^## \[{re.escape(version)}\].*?(?=^## \[|\Z)",
-              text,
-              re.M | re.S,
-          )
-          notes = match.group(0).strip() if match else f"Release {version}"
-          Path("release-notes.md").write_text(notes + "\n")
-          PY
-
-          gh release create "$tag" \
-            --title "$tag" \
-            --notes-file release-notes.md \
-            --target "$GITHUB_SHA"
           echo "should_publish=true" >> "$GITHUB_OUTPUT"
 
   build:
@@ -126,11 +105,66 @@ jobs:
           name: dist
           path: dist/
 
+  create-release:
+    needs:
+      - prepare
+      - build
+    if: github.event_name == 'push' && needs.prepare.outputs.should_publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          tag="v${VERSION}"
+
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release ${tag} already exists."
+            exit 0
+          fi
+
+          python3 - "$VERSION" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          version = sys.argv[1]
+          text = Path("CHANGELOG.md").read_text()
+          match = re.search(
+              rf"^## \[{re.escape(version)}\].*?(?=^## \[|\Z)",
+              text,
+              re.M | re.S,
+          )
+          notes = match.group(0).strip() if match else f"Release {version}"
+          Path("release-notes.md").write_text(notes + "\n")
+          PY
+
+          if git ls-remote --exit-code --tags origin "refs/tags/${tag}" >/dev/null; then
+            gh release create "$tag" \
+              --title "$tag" \
+              --notes-file release-notes.md \
+              --verify-tag
+          else
+            gh release create "$tag" \
+              --title "$tag" \
+              --notes-file release-notes.md \
+              --target "$GITHUB_SHA"
+          fi
+
   publish:
     needs:
       - prepare
       - build
-    if: needs.prepare.outputs.should_publish == 'true'
+      - create-release
+    if: always() && needs.prepare.outputs.should_publish == 'true' && needs.build.result == 'success' && (needs.create-release.result == 'success' || needs.create-release.result == 'skipped')
     runs-on: ubuntu-latest
     environment:
       name: pypi
