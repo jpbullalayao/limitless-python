@@ -19,12 +19,16 @@ class APIResource(LimitlessObject):
         )
 
     @classmethod
-    def static_request(cls, method, url, api_token=None, params=None, headers=None):
+    def static_request(
+        cls, method, url, api_token=None, params=None, headers=None, item_cls=None
+    ):
         requestor = APIRequestor(
             api_token or limitless.api_token
         )
         response = requestor.request(method, url, params)
-        limitless_object = convert_to_limitless_object(response,  cls)
+        limitless_object = convert_to_limitless_object(
+            response, item_cls or cls
+        )
         if isinstance(limitless_object, list):
             limitless_object = ListObject(limitless_object)
         return attach_last_response(limitless_object, response)

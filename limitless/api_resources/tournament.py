@@ -2,6 +2,8 @@ from limitless import api_endpoints
 from limitless import http_methods
 
 from limitless.api_resources.abstract.listable_api_resource import ListableAPIResource
+from limitless.api_resources.standing import Standing
+from limitless.api_resources.pairing import Pairing
 class Tournament(ListableAPIResource):
     RESOURCE_NAME = "tournament"
 
@@ -23,7 +25,9 @@ class Tournament(ListableAPIResource):
     def get_standings(cls, api_token=None, **params):
         pk = params.get(Tournament.FIELD_PK)
         url = Tournament.base_url(pk) + api_endpoints.TOURNAMENT_STANDINGS
-        response = cls.static_request(http_methods.HTTP_METHOD_GET, url, api_token)
+        response = cls.static_request(
+            http_methods.HTTP_METHOD_GET, url, api_token, item_cls=Standing
+        )
 
         return response
 
@@ -31,6 +35,8 @@ class Tournament(ListableAPIResource):
     def get_pairings(cls, api_token=None, **params):
         pk = params.get(Tournament.FIELD_PK)
         url = Tournament.base_url(pk) + api_endpoints.TOURNAMENT_PAIRINGS
-        response = cls.static_request(http_methods.HTTP_METHOD_GET, url, api_token)
+        response = cls.static_request(
+            http_methods.HTTP_METHOD_GET, url, api_token, item_cls=Pairing
+        )
 
         return response
