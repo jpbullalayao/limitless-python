@@ -25,6 +25,7 @@ $ pip3 install limitless-python
 ```python
 import limitless
 limitless.api_token = "..."
+limitless.timeout = 80  # seconds; default matches stripe-python
 
 # List all tournaments
 limitless.Tournament.list()

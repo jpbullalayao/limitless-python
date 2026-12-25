@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- HTTP requests now use a default timeout of 80 seconds, configurable via `limitless.timeout`.
+
 ## [2.0.0] - 2026-12-22
 
 ### Added
