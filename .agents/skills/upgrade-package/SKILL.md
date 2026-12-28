@@ -39,15 +39,7 @@ If `LAST_TAG` is missing, warn that tags and `pyproject.toml` are out of sync an
 
 If the user gave an explicit version (`2.1.0`, `v2.1.0`, "bump to 2.1.0"), use that after stripping a leading `v`. Reject invalid semver.
 
-Otherwise analyze `LAST_TAG..origin/main` (commits + diff) and pick the highest applicable bump:
-
-| Bump | Use when |
-|------|----------|
-| **major** | Breaking public API: removed/renamed exports, incompatible call or return-shape changes |
-| **minor** | New backward-compatible features or public API (`feat:`, new client/config/resource) |
-| **patch** | Fixes, docs, chores, internal refactors with no new public API |
-
-Default to **patch** only when nothing user-facing was added. Compute `NEXT_VERSION` (`2.0.0` + minor → `2.1.0`).
+Otherwise analyze `LAST_TAG..origin/main` (commits + diff) and choose the next version.
 
 If `LAST_TAG..origin/main` is empty and `CURRENT_VERSION` is already tagged, stop: nothing to release.
 
@@ -94,14 +86,3 @@ If a PR already exists, push the new commit and return the existing URL. Update 
 
 Return the PR URL, the version bump, and that publish happens only after merge to `main`.
 
-## Edge cases
-
-| Scenario | Behavior |
-|----------|----------|
-| Feature PR merged, version unchanged | Open or update the upgrade PR; do not assume publish already ran |
-| Open `chore/release-*` PR | Commit to that PR |
-| Target tag already exists | Stop and report the conflict |
-| Dirty or unrelated current branch | Use a separate worktree from `origin/main` |
-| User names a version | Use it; still update changelog and PR |
-| `gh` auth failure | Stop, show the error, ask the user to run `gh auth login` |
-| Nothing unreleased since `LAST_TAG` | Stop; do not bump |
