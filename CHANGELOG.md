@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- HTTP requests now go through a `RequestsClient` with a default timeout of 80 seconds, configurable via `limitless.default_http_client`.
+
 ## [2.0.0] - 2026-12-22
 
 ### Added
