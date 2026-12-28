@@ -7,15 +7,15 @@ class HTTPClient(object):
     name = None
 
     def request(self, method, url, headers=None, params=None):
-        raise NotImplementedError("HTTPClient subclasses must implement request")
+        raise NotImplementedError("HTTPClient subclasses must implement `request`")
 
 
 class RequestsClient(HTTPClient):
     name = "requests"
 
-    def __init__(self, timeout=80, session=None):
+    def __init__(self, timeout=80):
         self.timeout = timeout
-        self._session = session or requests.Session()
+        self._session = requests.Session()
 
     def request(self, method, url, headers=None, params=None):
         return self._session.request(
