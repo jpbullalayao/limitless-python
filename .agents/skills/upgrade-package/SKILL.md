@@ -4,20 +4,13 @@ description: >-
   Prepare and submit a limitless-python package upgrade: choose the semver bump,
   update pyproject.toml and CHANGELOG.md, then open a release PR or commit the
   bump onto an existing upgrade PR. Use when the user asks to bump the version,
-  release, publish, submit an upgrade, or ship the next limitless-python version.
+  release, publish, submit an upgrade, ship the next limitless-python version,
+  or runs /upgrade-package.
 ---
 
 # Upgrade package
 
-Submit the next `limitless-python` version. Merging a feature PR does **not** publish. `.github/workflows/release.yml` publishes only after `main` lands a `pyproject.toml` version that has no existing `vX.Y.Z` tag.
-
-Do not create git tags, GitHub releases, or PyPI uploads. Do not merge the upgrade PR unless the user asks.
-
-## When to invoke
-
-- `/upgrade-package` or `/upgrade-package <version>`
-- "bump the version" / "submit the upgrade" / "release" / "publish"
-- "set version to X"
+Submit the next `limitless-python` version.
 
 ## Workflow
 
@@ -78,8 +71,6 @@ git worktree add -b chore/release-<NEXT_VERSION> <worktree-path> origin/main
 
 Use an existing worktree for the upgrade branch when one is already present. Keep the upgrade diff limited to `pyproject.toml` and `CHANGELOG.md` unless the user asked to include other files.
 
-If the upgrade branch is behind `origin/main`, rebase or recreate it from `origin/main` before editing so the release includes the latest merged code.
-
 ### 4. Apply the bump
 
 1. Set `[project] version` in `pyproject.toml` to `NEXT_VERSION`.
@@ -97,35 +88,7 @@ If an existing upgrade PR already has the correct version, changelog, and base, 
 
 Commit only the upgrade files. Message style: `chore: release <NEXT_VERSION>`.
 
-Push with `-u` if needed.
-
-If no PR exists for the branch, create one with `gh pr create`. Title: `chore: release <NEXT_VERSION>`. Body:
-
-```markdown
-**Ticket:** _No ticket_
-
-## Problem
-
-`main` contains unreleased changes, but `pyproject.toml` is still `<CURRENT_VERSION>`. The publish workflow skips because `v<CURRENT_VERSION>` already exists, so PyPI does not get the new code.
-
-## Solution
-
-Bump the package version to `<NEXT_VERSION>` and date the changelog entry. Merging this to `main` creates the GitHub release and publishes to PyPI.
-
-## Before
-
-<!-- Screenshot or recording of the prior behavior. Leave blank — the author will paste media here. -->
-
-## After
-
-<!-- Screenshot or recording of the new behavior. Leave blank — the author will paste media here. -->
-
-## Test plan
-
-- [ ] Confirm `pyproject.toml` reports version `<NEXT_VERSION>`.
-- [ ] Confirm `CHANGELOG.md` lists the release notes under `[<NEXT_VERSION>] - <YYYY-MM-DD>`.
-- [ ] After merge, confirm the Publish release to PyPI workflow creates `v<NEXT_VERSION>` and publishes that version.
-```
+If no PR exists for the branch, create one.
 
 If a PR already exists, push the new commit and return the existing URL. Update the PR title/body if the version changed.
 
