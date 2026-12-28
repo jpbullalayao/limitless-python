@@ -1,6 +1,9 @@
+from typing import Any, Dict, Optional
+
 import limitless
 
 from limitless import error
+from limitless.http_client import HTTPClient
 from limitless.limitless_response import LimitlessResponse
 
 MESSAGE_ERRORS = {
@@ -14,23 +17,33 @@ MESSAGE_ERRORS = {
 class APIRequestor(object):
     def __init__(
         self,
-        api_token=None,
-        client=None,
-        api_base=None,
-    ):
+        api_token: Optional[str] = None,
+        client: Optional[HTTPClient] = None,
+        api_base: Optional[str] = None,
+    ) -> None:
         self.api_token = api_token or limitless.api_token
         self.api_base = api_base or limitless.api_base
         self.client = client
 
-    def _get_http_client(self):
+    def _get_http_client(self) -> HTTPClient:
         return self.client or limitless.get_default_http_client()
 
-    def request(self, http_method, url, params=None):
+    def request(
+        self,
+        http_method: str,
+        url: str,
+        params: Optional[Dict[str, Any]] = None,
+    ) -> Any:
         rbody = self.request_raw(http_method, url, params)
         resp = self.interpret_response(rbody)
         return resp
 
-    def request_raw(self, http_method, url, params=None):
+    def request_raw(
+        self,
+        http_method: str,
+        url: str,
+        params: Optional[Dict[str, Any]] = None,
+    ) -> Any:
         if url.startswith("/"):
             url = url[1:]  # Removes slash
 
@@ -43,13 +56,13 @@ class APIRequestor(object):
             http_method, abs_url, headers=headers, params=params
         )
 
-    def request_headers(self):
+    def request_headers(self) -> Dict[str, Optional[str]]:
         headers = {
             "X-Access-Key": self.api_token,
         }
         return headers
 
-    def interpret_response(self, rbody):
+    def interpret_response(self, rbody: Any) -> Any:
         rcode = rbody.status_code
         rheaders = rbody.headers
         body = rbody.text
@@ -71,13 +84,25 @@ class APIRequestor(object):
 
         return resp
 
-    def _should_handle_code_as_error(self, rcode):
+    def _should_handle_code_as_error(self, rcode: int) -> bool:
         return not 200 <= rcode < 300
 
-    def handle_error_response(self, rbody, rcode, resp, rheaders=None):
+    def handle_error_response(
+        self,
+        rbody: Any,
+        rcode: int,
+        resp: Any,
+        rheaders: Optional[Any] = None,
+    ) -> None:
         raise self.specific_api_error(rbody, rcode, resp, rheaders)
 
-    def specific_api_error(self, rbody, rcode, resp, rheaders=None):
+    def specific_api_error(
+        self,
+        rbody: Any,
+        rcode: int,
+        resp: Any,
+        rheaders: Optional[Any] = None,
+    ) -> error.LimitlessError:
         message = self._error_message(resp, rbody)
 
         error_cls = MESSAGE_ERRORS.get(message)
@@ -89,7 +114,7 @@ class APIRequestor(object):
             return error.NotFoundError(message, rcode, rheaders)
         return error.LimitlessError(message, rcode, rheaders)
 
-    def _error_message(self, resp, rbody):
+    def _error_message(self, resp: Any, rbody: Any) -> str:
         if isinstance(resp, str) and resp:
             return resp
         if rbody:
