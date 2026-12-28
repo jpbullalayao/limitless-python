@@ -1,4 +1,3 @@
-import requests
 import limitless
 
 from limitless import error
@@ -16,13 +15,15 @@ class APIRequestor(object):
     def __init__(
         self,
         api_token=None,
-        # client=None,
+        client=None,
         api_base=None,
-        timeout=None,
     ):
         self.api_token = api_token or limitless.api_token
         self.api_base = api_base or limitless.api_base
-        self.timeout = limitless.timeout if timeout is None else timeout
+        self.client = client
+
+    def _get_http_client(self):
+        return self.client or limitless.get_default_http_client()
 
     def request(self, http_method, url, params=None):
         rbody = self.request_raw(http_method, url, params)
@@ -38,10 +39,8 @@ class APIRequestor(object):
             url=url
         )
         headers = self.request_headers()
-        method_to_use = getattr(requests, http_method.lower())
-
-        return method_to_use(
-            abs_url, headers=headers, params=params, timeout=self.timeout
+        return self._get_http_client().request(
+            http_method, abs_url, headers=headers, params=params
         )
 
     def request_headers(self):
